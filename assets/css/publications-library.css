@@ -1,0 +1,973 @@
+/**
+ * Publications Library Manager — Frontend Styles
+ *
+ * Aesthetic: warm Islamic library — cream background with a soft geometric
+ * pattern, dark-brown typography, beige cards with rounded corners, and a
+ * solid brown "Read" button.
+ *
+ * All colours are CSS variables so the host site can override them by
+ * redeclaring the variables on .plm-wrapper, .plm-single-wrapper or :root.
+ */
+
+:root {
+    --plm-brown-primary:   #4a3c2f;   /* brand primary (accents + buttons) */
+    --plm-brown-dark:      #4a382b;   /* body text */
+    --plm-brown-soft:      #6b5847;   /* secondary text */
+    --plm-brown-button:    #4a3c2f;   /* buttons use the primary */
+    --plm-brown-button-hv: #362b20;   /* slightly darker on hover */
+    --plm-cream-bg:        #f6efe6;
+    --plm-card-bg:         #fffdfa;   /* elevated, near-white cards */
+    --plm-card-border:     rgba(123, 99, 79, 0.16);
+    --plm-chip-bg:         rgba(123, 99, 79, 0.09);
+    --plm-white:           #ffffff;
+    --plm-shadow:          0 1px 2px rgba(74, 56, 43, 0.05), 0 10px 30px rgba(74, 56, 43, 0.07);
+    --plm-shadow-hover:    0 4px 10px rgba(74, 56, 43, 0.08), 0 22px 48px rgba(74, 56, 43, 0.14);
+    --plm-radius:          16px;
+    --plm-radius-sm:       9px;
+    /* Simple, clean sans-serif — larger x-height reads bigger than the old serif. */
+    --plm-font-body:       -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --plm-font-display:    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Calm, flat ground — the plugin blends into the host page so the book
+   covers (which are already richly patterned) are the only texture on screen.
+   No repeating background pattern. */
+.plm-wrapper,
+.plm-single-wrapper,
+.plm-archive-page-wrapper {
+    background: transparent;
+    color: var(--plm-brown-dark);
+    font-family: var(--plm-font-body);
+    /* Explicit base so sizes don't shrink on themes that set html { font-size } small. */
+    font-size: 16px;
+    line-height: 1.6;
+    padding: clamp(20px, 4vw, 52px) clamp(12px, 3vw, 40px);
+    box-sizing: border-box;
+}
+
+.plm-wrapper *,
+.plm-single-wrapper *,
+.plm-archive-page-wrapper * {
+    box-sizing: border-box;
+}
+
+/* ==================================================================
+   Toolbar (search + view toggle)
+   ================================================================== */
+.plm-toolbar {
+    max-width: 1080px;
+    margin: 0 auto clamp(20px, 3vw, 32px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.plm-search-form {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+}
+
+/* One clean pill — no inner border, the pill itself is the only frame. */
+.plm-search-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    background: var(--plm-white);
+    border: 1px solid var(--plm-card-border);
+    border-radius: 999px;
+    box-shadow: var(--plm-shadow);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.plm-search-inner:focus-within {
+    border-color: var(--plm-brown-primary);
+    box-shadow: var(--plm-shadow-hover);
+}
+
+.plm-search-icon {
+    color: var(--plm-brown-primary);
+    margin-left: 10px;
+    flex-shrink: 0;
+}
+
+/* Reset the input hard so a theme's own input border/box-shadow can never
+   show as an "inner border" inside the pill. The .plm-search-inner prefix
+   raises specificity so this beats theme rules like input[type=search]. */
+.plm-search-inner .plm-search-input,
+.plm-search-inner .plm-search-input:focus,
+.plm-search-inner .plm-search-input:hover,
+.plm-search-inner .plm-search-input:active {
+    flex: 1;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 9px 4px;
+    margin: 0;
+    line-height: 1.3;
+    font-family: var(--plm-font-body);
+    font-size: 16px;
+    color: var(--plm-brown-dark);
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.plm-search-input::placeholder {
+    color: rgba(95, 74, 61, 0.5);
+}
+
+/* Native search "x" is redundant now that we have our own clear button. */
+.plm-search-input::-webkit-search-cancel-button,
+.plm-search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Icon-only clear button inside the pill. */
+.plm-search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    margin-right: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(123, 99, 79, 0.10);
+    color: var(--plm-brown-primary);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.plm-search-clear:hover {
+    background: var(--plm-brown-primary);
+    color: var(--plm-white);
+}
+
+.plm-search-clear.is-hidden {
+    display: none;
+}
+
+/* Skeleton loading — shown in the RESULTS area during AJAX search/pagination,
+   never in the search bar. */
+.plm-sk {
+    background: rgba(123, 99, 79, 0.12);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+}
+
+.plm-sk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: plm-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes plm-shimmer {
+    100% { transform: translateX(100%); }
+}
+
+.plm-skeleton {
+    pointer-events: none;
+}
+
+.plm-sk-cover {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--plm-radius-sm);
+}
+
+.plm-sk-line {
+    height: 15px;
+    margin-bottom: 12px;
+}
+
+.plm-sk-title {
+    height: 24px;
+    width: 62%;
+    margin-bottom: 18px;
+}
+
+.plm-sk-line.short {
+    width: 45%;
+}
+
+.plm-sk-btn {
+    height: 42px;
+    width: 120px;
+    margin-top: 14px;
+    border-radius: var(--plm-radius-sm);
+}
+
+/* Grid skeleton mirrors the grid card (cover + one title line only). */
+.plm-view-grid .plm-skeleton .plm-sk-line:not(.plm-sk-title),
+.plm-view-grid .plm-skeleton .plm-sk-btn {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plm-sk::after { animation: none; }
+}
+
+/* No-JS fallback submit button. */
+.plm-search-submit {
+    background: var(--plm-brown-button);
+    color: var(--plm-white);
+    border: 0;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-family: var(--plm-font-body);
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+/* ---- View toggle ---- */
+.plm-view-toggle {
+    display: inline-flex;
+    background: var(--plm-white);
+    border: 1px solid var(--plm-card-border);
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: var(--plm-shadow);
+    flex-shrink: 0;
+}
+
+.plm-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--plm-brown-primary);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.plm-view-btn:hover {
+    background: rgba(123, 99, 79, 0.10);
+}
+
+.plm-view-btn.is-active {
+    background: var(--plm-brown-button);
+    color: var(--plm-white);
+}
+
+/* ==================================================================
+   Results region
+   ================================================================== */
+.plm-results {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.plm-results-meta {
+    margin: 0 0 clamp(18px, 2.5vw, 26px);
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--plm-card-border);
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--plm-brown-primary);
+}
+
+/* ==================================================================
+   Card list — LIST view (default)
+   ================================================================== */
+.plm-items {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 3vw, 26px);
+}
+
+.plm-card {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: clamp(20px, 3vw, 36px);
+    align-items: center;
+    padding: clamp(20px, 3vw, 30px);
+    background: var(--plm-card-bg);
+    border: 1px solid var(--plm-card-border);
+    border-radius: var(--plm-radius);
+    box-shadow: var(--plm-shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.plm-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--plm-shadow-hover);
+}
+
+.plm-card-image {
+    align-self: center;
+}
+
+.plm-card-image a {
+    display: block;
+    border-radius: var(--plm-radius-sm);
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(95, 74, 61, 0.18);
+    transition: transform 0.3s ease;
+}
+
+.plm-card-image a:hover {
+    transform: scale(1.02);
+}
+
+.plm-card-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+.plm-card-image-placeholder {
+    aspect-ratio: 3 / 4;
+    background: rgba(123, 99, 79, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--plm-brown-primary);
+    border-radius: var(--plm-radius-sm);
+}
+
+.plm-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.plm-card-title {
+    margin: 0;
+    font-family: var(--plm-font-display);
+    font-weight: 700;
+    font-size: clamp(20px, 2vw, 25px);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.plm-card-title a {
+    color: var(--plm-brown-dark);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.plm-card-title a:hover {
+    color: var(--plm-brown-primary);
+}
+
+/* Meta row — fills the horizontal space with real information. */
+.plm-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: -2px 0 2px;
+}
+
+.plm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    background: var(--plm-chip-bg);
+    color: var(--plm-brown-primary);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.6;
+}
+
+.plm-chip-file {
+    background: transparent;
+    border: 1px solid var(--plm-card-border);
+    color: var(--plm-brown-soft);
+}
+
+.plm-chip-file svg {
+    color: var(--plm-brown-primary);
+}
+
+.plm-card-desc {
+    margin: 0;
+    color: var(--plm-brown-soft);
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 68ch;
+    /* Uniform 3-line height so every card matches — no runaway text. */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.plm-card-actions {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ==================================================================
+   Card list — GRID view (cover + title only)
+   ================================================================== */
+.plm-view-grid .plm-items {
+    display: grid;
+    /* ~4 per row on the 1080px container (was ~5-6); larger cards. */
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: clamp(18px, 2.5vw, 28px);
+}
+
+.plm-view-grid .plm-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    text-align: center;
+    padding: clamp(16px, 2vw, 22px);
+}
+
+.plm-view-grid .plm-card-body {
+    align-items: center;
+    gap: 0;
+}
+
+.plm-view-grid .plm-card-title {
+    font-size: clamp(16px, 1.4vw, 19px);
+}
+
+/* Hide everything except cover + title in grid mode. */
+.plm-view-grid .plm-card-meta,
+.plm-view-grid .plm-card-desc,
+.plm-view-grid .plm-card-actions {
+    display: none;
+}
+
+/* ==================================================================
+   Buttons
+   ================================================================== */
+.plm-btn {
+    display: inline-block;
+    padding: 11px 28px;
+    background: var(--plm-brown-button);
+    color: var(--plm-white) !important;
+    border: 0;
+    border-radius: var(--plm-radius-sm);
+    font-family: var(--plm-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 6px rgba(95, 74, 61, 0.18);
+}
+
+.plm-btn:hover,
+.plm-btn:focus {
+    background: var(--plm-brown-button-hv);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(95, 74, 61, 0.25);
+    color: var(--plm-white) !important;
+    text-decoration: none;
+}
+
+.plm-btn-back {
+    background: transparent;
+    color: var(--plm-brown-dark) !important;
+    border: 1px solid var(--plm-brown-primary);
+    box-shadow: none;
+}
+
+.plm-btn-back:hover,
+.plm-btn-back:focus {
+    background: var(--plm-brown-primary);
+    color: var(--plm-white) !important;
+    box-shadow: 0 4px 12px rgba(95, 74, 61, 0.25);
+}
+
+/* Secondary "Download" button — outline style so "Read" stays the primary. */
+.plm-btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    color: var(--plm-brown-dark) !important;
+    border: 1px solid var(--plm-brown-primary);
+    box-shadow: none;
+}
+
+.plm-btn-download:hover,
+.plm-btn-download:focus {
+    background: var(--plm-brown-primary);
+    color: var(--plm-white) !important;
+    box-shadow: 0 4px 12px rgba(95, 74, 61, 0.25);
+}
+
+/* ==================================================================
+   Pagination — brand consistent
+   ================================================================== */
+.plm-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: clamp(30px, 5vw, 48px) auto 0;
+}
+
+.plm-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 13px;
+    background: var(--plm-white);
+    color: var(--plm-brown-dark);
+    border: 1px solid var(--plm-card-border);
+    border-radius: var(--plm-radius-sm);
+    font-family: var(--plm-font-body);
+    font-size: 15px;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.plm-page:hover {
+    background: var(--plm-brown-primary);
+    color: var(--plm-white);
+    border-color: var(--plm-brown-primary);
+    transform: translateY(-1px);
+}
+
+.plm-page.is-current {
+    background: var(--plm-brown-button);
+    color: var(--plm-white);
+    border-color: var(--plm-brown-button);
+    font-weight: 600;
+    cursor: default;
+}
+
+.plm-page-dots {
+    border: 0;
+    background: transparent;
+    min-width: 24px;
+    color: var(--plm-brown-primary);
+    cursor: default;
+}
+
+.plm-page-prev,
+.plm-page-next {
+    font-size: 1.1rem;
+}
+
+/* ==================================================================
+   Empty state
+   ================================================================== */
+.plm-empty {
+    text-align: center;
+    padding: clamp(40px, 6vw, 80px) 24px;
+    background: var(--plm-card-bg);
+    border: 1px dashed var(--plm-card-border);
+    border-radius: var(--plm-radius);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.plm-empty p {
+    color: var(--plm-brown-dark);
+    font-size: 17px;
+    margin: 0 0 16px;
+}
+
+/* ==================================================================
+   Single publication page
+   ================================================================== */
+.plm-single {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--plm-card-bg);
+    border: 1px solid var(--plm-card-border);
+    border-radius: var(--plm-radius);
+    padding: clamp(22px, 4vw, 52px);
+    box-shadow: var(--plm-shadow);
+}
+
+/* Inline back link at the very top. */
+.plm-single-topbar {
+    margin-bottom: clamp(18px, 3vw, 28px);
+}
+
+.plm-back-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--plm-brown-primary);
+    text-decoration: none;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.plm-back-inline:hover {
+    color: var(--plm-brown-dark);
+    gap: 11px;
+}
+
+.plm-single-header {
+    text-align: center;
+    margin-bottom: clamp(26px, 4vw, 44px);
+    padding-bottom: clamp(22px, 3vw, 34px);
+    border-bottom: 1px solid var(--plm-card-border);
+}
+
+.plm-single-cats {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.plm-cat-chip {
+    display: inline-block;
+    padding: 5px 15px;
+    background: rgba(123, 99, 79, 0.12);
+    color: var(--plm-brown-primary);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+/* Larger, more prominent title. */
+.plm-single-title {
+    margin: 0 0 18px;
+    font-family: var(--plm-font-display);
+    font-size: clamp(27px, 3.4vw, 38px);
+    font-weight: 700;
+    color: var(--plm-brown-dark);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.plm-single-desc {
+    margin: 0 auto;
+    max-width: 68ch;
+    color: var(--plm-brown-soft);
+    font-size: clamp(16px, 1.3vw, 19px);
+    line-height: 1.7;
+}
+
+/* ---- PDF viewer ---- */
+.plm-pdf-viewer {
+    background: var(--plm-white);
+    border: 1px solid var(--plm-card-border);
+    border-radius: var(--plm-radius);
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(95, 74, 61, 0.12);
+}
+
+.plm-pdf-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, rgba(123, 99, 79, 0.06), rgba(123, 99, 79, 0.02));
+    border-bottom: 1px solid var(--plm-card-border);
+}
+
+.plm-pdf-bar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: var(--plm-brown-dark);
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.plm-pdf-bar-label svg {
+    flex-shrink: 0;
+    color: var(--plm-brown-primary);
+}
+
+.plm-pdf-newtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 10px 20px;
+    background: var(--plm-brown-button);
+    color: var(--plm-white) !important;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.plm-pdf-newtab:hover {
+    background: var(--plm-brown-button-hv);
+    transform: translateY(-1px);
+    color: var(--plm-white) !important;
+}
+
+/* Warm-dark matte so the browser's dark PDF viewer reads as a framed
+   document rather than clashing with the cream card. */
+.plm-pdf-stage {
+    padding: 10px;
+    background: #262119;
+}
+
+.plm-pdf-frame {
+    width: 100%;
+    height: 76vh;
+    min-height: 560px;
+    border: 0;
+    border-radius: 4px;
+    display: block;
+    background: #262119;
+}
+
+/* Mobile reader panel — a reliable, consistent "tap to read" experience.
+   Hidden on desktop (the inline iframe is used there); shown on phones where
+   inline iframe PDF rendering is unreliable. See the @media block below. */
+.plm-pdf-mobile {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+    padding: clamp(28px, 7vw, 44px) 20px;
+    background: linear-gradient(180deg, #f4ecdf, #ece1cf);
+}
+
+.plm-pdf-mobile-cover {
+    width: min(52%, 200px);
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(60, 40, 20, 0.28);
+}
+
+.plm-pdf-mobile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    max-width: 320px;
+    font-size: 17px;
+    padding: 14px 24px;
+}
+
+.plm-pdf-mobile-btn svg {
+    flex-shrink: 0;
+}
+
+.plm-pdf-mobile-note {
+    margin: 0;
+    font-size: 14px;
+    color: var(--plm-brown-soft);
+    opacity: 0.9;
+}
+
+.plm-pdf-fallback {
+    background: var(--plm-cream-bg);
+    color: var(--plm-brown-dark);
+    text-align: center;
+    margin: 0;
+    padding: 14px 16px;
+    border-top: 1px solid var(--plm-card-border);
+}
+
+.plm-pdf-fallback a {
+    color: var(--plm-brown-primary);
+    text-decoration: underline;
+}
+
+/* Larger, clearer help line below the viewer. */
+.plm-pdf-help {
+    margin: 20px 0 0;
+    text-align: center;
+    color: var(--plm-brown-dark);
+    font-size: 18px;
+    opacity: 0.85;
+}
+
+.plm-pdf-help a {
+    color: var(--plm-brown-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.plm-pdf-help a:hover {
+    color: var(--plm-brown-dark);
+}
+
+.plm-no-pdf {
+    background: rgba(255, 235, 200, 0.5);
+    color: var(--plm-brown-dark);
+    border: 1px dashed var(--plm-brown-primary);
+    border-radius: var(--plm-radius-sm);
+    padding: 24px;
+    text-align: center;
+    font-style: italic;
+}
+
+.plm-single-footer {
+    text-align: center;
+    margin-top: clamp(26px, 4vw, 44px);
+}
+
+/* ==================================================================
+   Archive page wrapper heading (legacy / optional theme use)
+   ================================================================== */
+.plm-archive-header {
+    text-align: center;
+    padding: clamp(40px, 8vw, 80px) 16px;
+    margin: 0 0 clamp(24px, 4vw, 40px);
+    color: var(--plm-white);
+    border-radius: var(--plm-radius);
+    background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><g fill='none' stroke='%23ffffff' stroke-width='0.6' stroke-opacity='0.12'><path d='M40 0 L80 40 L40 80 L0 40 Z'/><path d='M40 20 L60 40 L40 60 L20 40 Z'/></g></svg>"),
+        linear-gradient(180deg, var(--plm-brown-primary), var(--plm-brown-dark));
+}
+
+.plm-archive-title {
+    margin: 0;
+    font-family: var(--plm-font-display);
+    font-weight: 600;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: 0.5px;
+    color: var(--plm-white);
+}
+
+/* ==================================================================
+   Responsive
+   ================================================================== */
+@media (max-width: 720px) {
+    .plm-toolbar {
+        gap: 10px;
+    }
+
+    .plm-search-form {
+        flex: 1 1 auto;
+    }
+
+    /* ---- Mobile is LIST-ONLY. Hide the view toggle, and render the grid
+       layout exactly like the list (grid is a desktop-only feature). ---- */
+    .plm-view-toggle {
+        display: none;
+    }
+
+    .plm-view-grid .plm-items {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(18px, 3vw, 26px);
+    }
+
+    .plm-view-grid .plm-card {
+        gap: 18px;
+        padding: clamp(20px, 3vw, 30px);
+    }
+
+    .plm-view-grid .plm-card-body {
+        gap: 12px;
+    }
+
+    .plm-view-grid .plm-card-title {
+        font-size: clamp(20px, 2vw, 25px);
+    }
+
+    /* Re-show the description + Read button that grid mode hides. */
+    .plm-view-grid .plm-card-desc {
+        display: -webkit-box;
+    }
+
+    .plm-view-grid .plm-card-actions {
+        display: flex;
+    }
+
+    /* Both layouts stack vertically and center on small screens. */
+    .plm-view-list .plm-card,
+    .plm-view-grid .plm-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .plm-view-list .plm-card-image,
+    .plm-view-grid .plm-card-image {
+        max-width: 190px;
+        margin: 0 auto;
+    }
+
+    .plm-view-list .plm-card-body,
+    .plm-view-grid .plm-card-body {
+        align-items: center;
+    }
+
+    .plm-view-list .plm-card-actions,
+    .plm-view-grid .plm-card-actions {
+        justify-content: center;
+    }
+
+    /* Phones: hide the bar (its title + "Open Full Window" duplicate the panel
+       below) and the unreliable inline iframe; show the single tap-to-read panel. */
+    .plm-pdf-bar {
+        display: none;
+    }
+
+    .plm-pdf-stage {
+        display: none;
+    }
+
+    .plm-pdf-mobile {
+        display: flex;
+    }
+}
+
+@media (max-width: 480px) {
+    .plm-search-inner .plm-search-input {
+        font-size: 16px;
+        padding: 8px 4px;
+    }
+
+    .plm-page {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 10px;
+        font-size: 14px;
+    }
+
+    .plm-single-title {
+        font-size: clamp(24px, 6.5vw, 32px);
+    }
+
+    .plm-pdf-frame {
+        height: 68vh;
+        min-height: 400px;
+    }
+}

@@ -1,0 +1,18 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Build / dependency output
+node_modules/
+vendor/
+build/
+dist/
+*.zip
+
+# Local WordPress / PHP tooling
+.phpunit.result.cache
+.phpcs.cache
