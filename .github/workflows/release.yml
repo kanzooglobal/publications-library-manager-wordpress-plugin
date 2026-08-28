@@ -63,6 +63,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          ASSET="publications-library-manager-${VERSION}.zip"
+
+          # The tag may arrive either from a plain `git push origin <tag>` or
+          # from GitHub's "Draft a new release" UI, which creates the release
+          # first. Attach the ZIP to an existing release rather than failing.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists — attaching the ZIP."
+            gh release upload "$GITHUB_REF_NAME" "$ASSET" --clobber
+            exit 0
+          fi
+
           gh release create "$GITHUB_REF_NAME" \
             --title "v${VERSION}" \
             --notes "Publications Library Manager ${VERSION}.
@@ -70,4 +81,4 @@ jobs:
           **Install:** download \`publications-library-manager-${VERSION}.zip\` below, then upload it via **WordPress Admin → Plugins → Add New → Upload Plugin**. The archive already contains a correctly named \`publications-library-manager\` folder, so no renaming is needed.
 
           Requires WordPress 5.8+ and PHP 7.4+." \
-            "publications-library-manager-${VERSION}.zip"
+            "$ASSET"
