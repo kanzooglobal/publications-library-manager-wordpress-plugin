@@ -1,0 +1,73 @@
+name: Release
+
+# Builds an installable plugin ZIP and publishes it as a GitHub Release
+# whenever a v* tag is pushed.
+#
+# The ZIP wraps the plugin in a folder named `publications-library-manager`,
+# so it can be installed straight through WordPress Admin → Plugins → Add New
+# → Upload Plugin, with no renaming needed.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v4
+
+      - name: Lint PHP
+        run: |
+          set -euo pipefail
+          find . -path ./.git -prune -o -name '*.php' -print \
+            | xargs -n1 php -l
+
+      - name: Verify the tag matches the plugin header version
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K[0-9A-Za-z.\-]+' publications-library-manager.php)
+          echo "Tag version:    $VERSION"
+          echo "Header version: $HEADER"
+          if [ "$VERSION" != "$HEADER" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the plugin header version ($HEADER)."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build the plugin ZIP
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/stage"
+          PLUGIN="$STAGE/publications-library-manager"
+          rm -rf "$STAGE"
+          mkdir -p "$PLUGIN"
+          # git archive gives us exactly the tracked tree, with no .git dir.
+          git archive HEAD | tar -x -C "$PLUGIN"
+          # Repo scaffolding is not part of the shipped plugin.
+          rm -rf "$PLUGIN/.github" "$PLUGIN/.gitignore"
+          ( cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/publications-library-manager-${VERSION}.zip" publications-library-manager )
+          echo "Contents:"
+          unzip -l "publications-library-manager-${VERSION}.zip"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            --title "v${VERSION}" \
+            --notes "Publications Library Manager ${VERSION}.
+
+          **Install:** download \`publications-library-manager-${VERSION}.zip\` below, then upload it via **WordPress Admin → Plugins → Add New → Upload Plugin**. The archive already contains a correctly named \`publications-library-manager\` folder, so no renaming is needed.
+
+          Requires WordPress 5.8+ and PHP 7.4+." \
+            "publications-library-manager-${VERSION}.zip"
